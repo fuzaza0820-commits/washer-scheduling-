@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ProPlan Washer — 波轮洗衣机PDT排期系统</title>
+<style>:root{--r:#C41E3A;--rd:#A01830;--rl:#FFF5F5;--rb:#FFD6DC;--w:#FFF;--bg:#F7F7F7;--s:#1E1E1E;--sh:#2C2C2C;--sa:#C41E3A;--t:#1A1A1A;--t2:#666;--t3:#999;--b:#E8E8E8;--g:#2E7D32;--gb:#E8F5E9;--a:#F57C00;--ab:#FFF3E0;--i:#1565C0;--ib:#E3F2FD;--r6:6px;--r10:10px;--r14:14px;--s1:0 1px 3px rgba(0,0,0,.06);--s2:0 4px 10px rgba(0,0,0,.08);--tr:0.2s cubic-bezier(0.4,0,0.2,1);--f:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--f);background:var(--bg);color:var(--t);line-height:1.6;-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden}button{cursor:pointer;font-family:inherit;border:none;outline:none;background:none}input,select,textarea{font-family:inherit;outline:none;font-size:13px}ul{list-style:none}svg.ic{width:18px;height:18px;flex-shrink:0}svg.ics{width:14px;height:14px}svg.icl{width:24px;height:24px}
+.rp{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:linear-gradient(160deg,#FAFAFA 0%,#FFF5F5 60%)}.rl{display:flex;align-items:center;gap:12px;margin-bottom:4px}.rl span{font-size:28px;font-weight:800;color:var(--t);letter-spacing:-.5px}.rs{font-size:14px;color:var(--t2);margin-bottom:40px}.rcs{display:flex;gap:24px}.rc{width:260px;padding:36px 24px;background:var(--w);border-radius:var(--r14);box-shadow:var(--s1);border:2px solid var(--b);text-align:center;cursor:pointer;transition:all var(--tr)}.rc:hover{border-color:var(--r);box-shadow:0 8px 30px rgba(196,30,58,.12);transform:translateY(-3px)}.rc .ri{width:60px;height:60px;margin:0 auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center}.ri.pm{background:var(--rl)}.ri.emp{background:var(--ib)}.ri.boss{background:#F5F5F5}.rc h3{font-size:18px;margin-bottom:8px}.rc p{font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:14px}.rt{display:inline-block;padding:3px 12px;border-radius:100px;font-size:11px;font-weight:600}.rt.pm{background:var(--rl);color:var(--r)}.rt.emp{background:var(--ib);color:var(--i)}.rt.boss{background:#F5F5F5;color:var(--t2)}
+.app{display:none;flex-direction:column;height:100vh}.app.on{display:flex}
+.hdr{height:52px;background:var(--w);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0;z-index:20}
+.hl{display:flex;align-items:center;gap:6px;padding-right:12px;border-right:1px solid var(--b)}.hl span{font-size:13px;font-weight:700}
+.htabs{flex:1;display:flex;align-items:center;gap:2px;overflow-x:auto;padding:0 4px}.htabs::-webkit-scrollbar{height:2px}.htabs::-webkit-scrollbar-thumb{background:#CCC;border-radius:1px}
+.ht{padding:6px 12px;border-radius:6px;font-size:11px;color:var(--t2);transition:all var(--tr);white-space:nowrap;display:flex;align-items:center;gap:4px}.ht:hover{background:#F5F5F5;color:var(--t)}.ht.on{background:var(--rl);color:var(--r);font-weight:600}
+.hr{display:flex;align-items:center;gap:8px}.hrb{font-size:10px;padding:3px 8px;border-radius:100px;font-weight:600;white-space:nowrap}.hrb.pm{background:var(--rl);color:var(--r)}.hrb.emp{background:var(--ib);color:var(--i)}.hrb.boss{background:#F5F5F5;color:var(--t2)}
+.bk{font-size:10px;padding:3px 8px;border-radius:6px;color:var(--t2);border:1px solid var(--b);transition:all var(--tr)}.bk:hover{background:#F5F5F5;border-color:var(--r);color:var(--r)}.ha{width:28px;height:28px;border-radius:50%;background:var(--r);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.body-w{flex:1;display:flex;overflow:hidden}.sb{width:175px;background:var(--s);color:#AAA;display:flex;flex-direction:column;flex-shrink:0;transition:width var(--tr);overflow-y:auto}.sb.collapsed{width:0;overflow:hidden}.sb .sec{padding:6px 6px;border-bottom:1px solid rgba(255,255,255,.05)}.sb .sl{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:#555;padding:4px 9px 2px}.si{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:6px;font-size:11px;color:#999;cursor:pointer;transition:all var(--tr);white-space:nowrap}.si:hover{background:var(--sh);color:#CCC}.si.on{background:var(--sa);color:white}.sbt{color:#555;padding:10px;text-align:center;font-size:11px;cursor:pointer;border-top:1px solid rgba(255,255,255,.05);margin-top:auto}.sbt:hover{color:#AAA}
+.ct{flex:1;overflow-y:auto;padding:18px 22px;scroll-behavior:smooth}.ct::-webkit-scrollbar{width:4px}.ct::-webkit-scrollbar-track{background:transparent}.ct::-webkit-scrollbar-thumb{background:#CCC;border-radius:2px}
+.cd{background:var(--w);border-radius:var(--r10);padding:20px;box-shadow:var(--s1);border:1px solid var(--b);margin-bottom:16px}.cdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.cdh h3{font-size:14px;font-weight:600}.cdhs{font-size:11px;color:var(--t3)}
+.sts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stc{background:var(--w);border-radius:var(--r10);padding:16px;box-shadow:var(--s1);display:flex;align-items:flex-start;gap:10px;transition:box-shadow var(--tr)}.stc:hover{box-shadow:var(--s2)}.stc.alt{border-left:3px solid var(--r)}.stci{width:36px;height:36px;border-radius:var(--r6);display:flex;align-items:center;justify-content:center;flex-shrink:0}.stci.r{background:var(--rl)}.stci.b{background:var(--ib)}.stci.g{background:var(--gb)}.stci.a{background:var(--ab)}.stcv{font-size:24px;font-weight:700;line-height:1.1}.stcl{font-size:11px;color:var(--t2)}.stcc{font-size:10px;margin-top:2px}.stcc.up{color:var(--g)}.stcc.dn{color:var(--r)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tw{overflow-x:auto;position:relative}.tw::-webkit-scrollbar{height:4px}.tw::-webkit-scrollbar-thumb{background:#CCC;border-radius:2px}table{width:100%;border-collapse:collapse;min-width:600px;font-size:12px}th{text-align:left;font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;padding:9px 10px;border-bottom:2px solid var(--b);white-space:nowrap;background:#FAFAFA}td{padding:8px 10px;border-bottom:1px solid var(--b)}tbody tr{transition:background var(--tr);cursor:pointer}tbody tr:hover{background:var(--rl)}
+.bdg{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:600;white-space:nowrap}.bdg-ok{background:var(--gb);color:var(--g)}.bdg-w{background:var(--ab);color:var(--a)}.bdg-e{background:var(--rl);color:var(--r)}.bdg-i{background:var(--ib);color:var(--i)}.bdg-r{background:var(--rl);color:var(--r)}.bdg-g{background:#F5F5F5;color:var(--t2)}.bdg-h{background:#FFEBEE;color:#C62828;border:1px solid #EF9A9A}.bdg-m{background:#FFF3E0;color:#E65100;border:1px solid #FFCC80}
+.pg{display:flex;align-items:center;gap:6px}.pgb{flex:1;height:5px;background:#EEE;border-radius:3px;overflow:hidden}.pgf{height:100%;border-radius:3px;transition:width .5s}.pgf.r{background:var(--r)}.pgf.g{background:var(--g)}.pgf.a{background:var(--a)}.pgf.b{background:var(--i)}
+.btn{padding:6px 13px;border-radius:var(--r6);font-size:11px;font-weight:600;transition:all var(--tr);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.btn-p{background:var(--r);color:white}.btn-p:hover{background:var(--rd);box-shadow:var(--s2);transform:translateY(-1px)}.btn-o{background:white;color:var(--t);border:1px solid var(--b)}.btn-o:hover{background:var(--bg);border-color:var(--r);color:var(--r)}.btn-sm{padding:3px 8px;font-size:10px}.btn-lg{padding:10px 20px;font-size:13px}
+.vp{display:none;animation:fi .15s ease}.vp.on{display:block}@keyframes fi{from{opacity:0}to{opacity:1}}
+.fs{margin-bottom:20px}.fst{font-size:13px;font-weight:700;margin-bottom:12px;padding-bottom:5px;border-bottom:2px solid var(--r);display:inline-block}.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ff{display:flex;flex-direction:column;gap:2px}.ff label{font-size:11px;font-weight:600;color:var(--t2)}.ff label .rq{color:var(--r)}.ff input,.ff select,.ff textarea{padding:8px 10px;border:1px solid var(--b);border-radius:var(--r6);font-size:12px;transition:all var(--tr);background:white}.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--r);box-shadow:0 0 0 3px var(--rl)}.upz{border:2px dashed var(--b);border-radius:var(--r10);padding:24px;text-align:center;cursor:pointer;transition:all var(--tr);background:#FAFAFA}.upz:hover{border-color:var(--r);background:var(--rl)}.upz .uzi{margin-bottom:6px}.upz .uzt{font-size:12px;color:var(--t2)}.upz .uzh{font-size:10px;color:var(--t3);margin-top:2px}
+.cg{margin-bottom:8px}.cgt{font-size:9px;font-weight:700;color:var(--t2);text-transform:uppercase;margin-bottom:4px}.cos{display:flex;flex-wrap:wrap;gap:4px}.co{padding:2px 8px;border-radius:100px;font-size:10px;border:1px solid var(--b);cursor:pointer;transition:all var(--tr);background:white;white-space:nowrap}.co:hover{border-color:var(--r)}.co.sel{background:var(--rl);color:var(--r);border-color:var(--r);font-weight:600}
+.tr-s{position:relative;padding-left:32px}.tr-s::before{content:'';position:absolute;left:17px;top:6px;bottom:6px;width:2px;background:var(--b)}.trn{display:flex;gap:14px;margin-bottom:14px;position:relative}.trd{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;z-index:1}.trd.ok{background:var(--g)}.trd.on{background:var(--r);box-shadow:0 0 0 5px var(--rl)}.trd.off{background:#CCC}.trc{flex:1;background:var(--w);border:1px solid var(--b);border-radius:var(--r10);padding:14px}.trc.on{border-color:var(--r);box-shadow:0 0 0 3px var(--rl)}.trch{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.trch h4{font-size:13px}.trcd{font-size:10px;color:var(--t2)}.trdesc{font-size:11px;color:var(--t2);margin-bottom:8px}.trm{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--t2);margin-bottom:6px}.trcl{font-size:11px;border-top:1px solid var(--b);padding-top:7px}.trci{display:flex;align-items:center;gap:5px;padding:2px 0}.trck{width:14px;height:14px;border-radius:3px;border:2px solid #CCC;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}.trck.ok{background:var(--g);border-color:var(--g)}.trck.ok::after{content:'✓';color:white;font-size:8px;font-weight:700}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.caln{display:flex;align-items:center;gap:8px}.caln button{width:28px;height:28px;border-radius:50%;border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:13px;background:white;color:var(--t2);transition:all var(--tr)}.caln button:hover{background:var(--rl);border-color:var(--r);color:var(--r)}.caln .calt{font-size:15px;font-weight:700;min-width:120px;text-align:center}.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.caldh{text-align:center;font-size:10px;font-weight:600;color:var(--t2);padding:7px 2px}.caldy{min-height:68px;padding:4px;background:white;border:1px solid var(--b);border-radius:3px;font-size:10px;cursor:pointer;transition:all var(--tr);position:relative}.caldy:hover{border-color:var(--r);z-index:2}.caldy .dn{font-weight:600;margin-bottom:1px}.caldy.tdy{border:2px solid var(--r);background:var(--rl)}.caldy.om{opacity:.3}.cev{display:block;padding:1px 4px;border-radius:3px;font-size:8px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:600}.cev.tr{background:var(--rl);color:var(--r)}.cev.risk{background:var(--ab);color:var(--a)}
+.gw{overflow-x:auto;position:relative}.gw::-webkit-scrollbar{height:4px}.gw::-webkit-scrollbar-thumb{background:#CCC;border-radius:2px}.gh{display:flex;border-bottom:2px solid var(--b);margin-bottom:4px;min-width:900px}.glc{min-width:220px;font-size:10px;font-weight:600;color:var(--t2);padding:6px 0}.gms{display:flex;flex:1}.gm{flex:1;text-align:center;font-size:9px;color:var(--t2);font-weight:600;padding:6px 0;border-left:1px solid var(--b)}.grow{display:flex;align-items:center;border-bottom:1px solid #F2F2F2;min-width:900px}.grl{min-width:220px;padding:8px 8px 8px 0;font-size:11px;font-weight:500}.grc{flex:1;position:relative;height:32px}.gbar{position:absolute;height:24px;top:4px;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:9px;color:white;font-weight:600;white-space:nowrap;cursor:pointer;transition:all var(--tr)}.gbar:hover{transform:translateY(-1px);box-shadow:var(--s2);z-index:5}.gbar.r{background:linear-gradient(135deg,#C41E3A,#E57373)}.gbar.b{background:linear-gradient(135deg,#1565C0,#64B5F6)}.gbar.g{background:linear-gradient(135deg,#2E7D32,#81C784)}.gbar.a{background:linear-gradient(135deg,#F57C00,#FFB74D)}.gmm{position:absolute;top:0;bottom:0;width:1px;background:var(--r);z-index:3;pointer-events:none}.gmm span{position:absolute;top:-12px;left:-8px;font-size:8px;color:var(--r);font-weight:700;white-space:nowrap}
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}.rsk{background:var(--w);border-radius:var(--r10);padding:16px;box-shadow:var(--s1);border:1px solid var(--b);transition:all var(--tr)}.rsk:hover{box-shadow:var(--s2)}.rsk.high{border-left:3px solid #C62828}.rsk.mid{border-left:3px solid #E65100}.rsk-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rsk-mod{font-size:11px;font-weight:700;color:var(--t2)}.rsk-title{font-size:12px;font-weight:600;margin-bottom:4px}.rsk-desc{font-size:11px;color:var(--t2);margin-bottom:6px}.rsk-sol{font-size:10px;color:var(--i);background:var(--ib);padding:3px 8px;border-radius:4px}.rsk-owner{font-size:10px;color:var(--t3);margin-top:6px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.rcard{background:var(--w);border-radius:var(--r10);padding:15px;box-shadow:var(--s1);border:1px solid var(--b);display:flex;gap:10px;transition:all var(--tr)}.rcard:hover{box-shadow:var(--s2)}.rcard.over{border-left:3px solid var(--r)}.rav{width:36px;height:36px;border-radius:var(--r6);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0}.rinfo{flex:1;min-width:0}.rname{font-size:12px;font-weight:600}.rrole{font-size:10px;color:var(--t2)}.rprj{font-size:10px;color:var(--t3);margin-top:2px}.rload{margin-top:7px}.rlh{display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px}.rlb{height:4px;background:#EEE;border-radius:2px;overflow:hidden}.rlf{height:100%;border-radius:2px}
+.tfs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.fbtn{padding:4px 11px;border-radius:100px;font-size:11px;background:white;color:var(--t2);border:1px solid var(--b);transition:all var(--tr)}.fbtn.on{background:var(--r);color:white;border-color:var(--r)}.fbtn:hover:not(.on){border-color:var(--r);color:var(--r)}.ti{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;background:var(--w);border-radius:var(--r6);border:1px solid var(--b);margin-bottom:6px;transition:all var(--tr);cursor:pointer}.ti:hover{box-shadow:var(--s1)}.ti.p0{border-left:3px solid var(--r)}.ti.p1{border-left:3px solid var(--a)}.tck{width:15px;height:15px;border-radius:3px;border:2px solid #CCC;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all var(--tr)}.tck.ok{background:var(--g);border-color:var(--g)}.tck.ok::after{content:'✓';color:white;font-size:9px;font-weight:700}.tb{flex:1;min-width:0}.tb h4{font-size:12px;font-weight:500}.done h4{text-decoration:line-through;color:var(--t3)}.tmt{display:flex;gap:8px;margin-top:2px;font-size:10px;color:var(--t2);flex-wrap:wrap}.tmt .tpr{font-weight:600}.tpr.p0{color:var(--r)}.tpr.p1{color:var(--a)}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fi .12s ease}.mb{background:var(--w);border-radius:var(--r14);width:660px;max-width:90vw;max-height:85vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.15);animation:su .15s ease}.mh{padding:16px 20px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:5;border-radius:var(--r14) var(--r14) 0 0}.mh h3{font-size:15px}.mc{width:26px;height:26px;border-radius:var(--r6);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--t2);cursor:pointer}.mc:hover{background:#F5F5F5}.mbd{padding:20px}@keyframes su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.mf{margin-bottom:12px}.mf label{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:2px}.mf .val{font-size:12px}
+.ai{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #F2F2F2;font-size:11px}.ad{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}.atime{font-size:10px;color:var(--t3);white-space:nowrap;margin-left:auto;padding-left:6px}
+.toast{position:fixed;top:20px;right:20px;padding:10px 18px;border-radius:var(--r6);color:white;font-size:12px;font-weight:600;z-index:2000;animation:si .25s ease;box-shadow:0 6px 20px rgba(0,0,0,.15)}.toast.ok{background:var(--g)}.toast.inf{background:var(--i)}.toast.err{background:var(--r)}@keyframes si{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.shint{position:relative}.shint::after{content:'← 滑动查看更多 →';position:absolute;right:4px;top:-18px;font-size:9px;color:var(--t3);animation:pl 2s infinite;pointer-events:none}@keyframes pl{0%,100%{opacity:.3}50%{opacity:1}}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}.spi{display:flex;justify-content:space-between;padding:6px 10px;background:#FAFAFA;border-radius:4px;font-size:11px}.spk{color:var(--t2)}.spv{font-weight:600}
+.empty{text-align:center;padding:40px 20px;color:var(--t2)}.empty .ei{margin-bottom:10px}.empty h3{font-size:15px;color:var(--t);margin-bottom:6px}.empty p{font-size:13px;margin-bottom:14px}
+@media(max-width:1200px){.sts{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.fg3{grid-template-columns:repeat(2,1fr)}}@media(max-width:768px){.rcs{flex-direction:column;align-items:center}.sts{grid-template-columns:1fr}.fg,.fg3{grid-template-columns:1fr}}
+</style></head><body>
+<div class="rp" id="rp"><div class="rl"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#C41E3A"/><path d="M9 16l5 5 9-10" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ProPlan Washer</span></div><p class="rs">波轮洗衣机 PDT 项目排期管理系统</p><div class="rcs">
+<div class="rc" onclick="enter('pm')"><div class="ri pm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></div><h3>项目经理</h3><p>创建项目、录入产品信息、排期管理、人员分配、风险监控</p><span class="rt pm">高频用户</span></div>
+<div class="rc" onclick="enter('employee')"><div class="ri emp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><h3>项目成员</h3><p>查看我的任务、接收节点提醒、确认交付物、查看项目日历</p><span class="rt emp">中频用户</span></div>
+<div class="rc" onclick="enter('boss')"><div class="ri boss"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8"><rect x="1" y="10" width="22" height="13" rx="2"/><line x1="6" y1="10" x2="6" y2="7"/><line x1="18" y1="10" x2="18" y2="7"/><circle cx="12" cy="5" r="2"/></svg></div><h3>老板 / 领导</h3><p>全局项目总览、健康度监控、人员负载、报表导出</p><span class="rt boss">低频用户</span></div></div></div>
+<div class="app" id="app"><header class="hdr"><div class="hl"><svg width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" rx="4" fill="#C41E3A"/><path d="M6 10l3 3 6-6" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>ProPlan</span></div><div class="htabs" id="ht"></div><div class="hr"><span class="hrb" id="hr"></span><button class="bk" onclick="back()">← 切换角色</button><div class="ha" id="ha">陈</div></div></header><div class="body-w"><aside class="sb" id="sb"><div id="sbi"></div><button class="sbt" onclick="toggleSb()">◀ 收起</button></aside><div class="ct" id="ct"></div></div></div>
+<div class="mo" id="mo" style="display:none" onclick="closeM(event)"><div class="mb" onclick="event.stopPropagation()"><div class="mh"><h3 id="mt">详情</h3><button class="mc" onclick="closeMD()">✕</button></div><div class="mbd" id="mbd"></div></div></div>
+<script>
+var role='',view='',calY,calM,selCerts=[],projectCount=6;
+var avatars={pm:'陈',employee:'李',boss:'王'};
+
+// ══ ICON SVG PATHS ══
+var ip={dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',proj:'<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>',plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',gantt:'<rect x="3" y="5" width="4" height="14" rx="1"/><rect x="10" y="9" width="4" height="10" rx="1"/><rect x="17" y="3" width="4" height="16" rx="1"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>',res:'<circle cx="9" cy="7" r="3"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="7" r="3"/><path d="M13 17c0-2.5 2-5 4-5s4 2.5 4 5"/>',task:'<circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/>',msg:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',tl:'<line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="6" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="18" r="2.5"/>',risk:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',equip:'<rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="22"/><line x1="2" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="22" y2="12"/>',check:'<polyline points="4 10 9 15 20 5"/>',alert:'<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>',up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',al:'<polyline points="15 18 9 12 15 6"/>',ar:'<polyline points="9 18 15 12 9 6"/>',at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>',export:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',close:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/>'};
+function ic(n,c){return'<svg class="'+(c||'ic')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ip[n]+'</svg>'}
+
+// ══ PROJECTS DATA = All projects ══
+var projects=[
+  {id:'P001',name:'640大波轮全球化项目',level:'T+',pri:'1',plat:'640',op:'后控',motor:'变频',ch:'BG',volt:'高压',puls:'普通波轮',certs:'CB|EMC|软件评估|泰国能效2星|多国认证|共25项',pcode:'WT640-Global',s:'2026-02-02',e:'2027-04-15',pm:'张三',status:'active',pg:'40%',tr:'TR3',team:['张三','李四','王五','赵六','钱七','孙八','周九','吴十','郑十一','陈十二'],risk:'设备周期严重不足',desc:'640全球化平台项目，覆盖APBG/MEABG/LABG/NABG 25+市场',star:true},
+  {id:'P002',name:'580东南亚通用波轮',level:'B类',pri:'2',plat:'580',op:'后控',motor:'定频',ch:'OBG',volt:'低压',puls:'搅拌棒',certs:'TISI|SNI|SIRIM|CB',pcode:'WT580-SEA-003',s:'2026-05-01',e:'2026-11-30',pm:'李四',status:'active',pg:'30%',tr:'TR2',team:['李四','孙八','周九'],risk:'多国认证同步推进',desc:'东南亚市场580平台搅拌棒波轮机'},
+  {id:'P003',name:'600北美出口波轮',level:'A类',pri:'1',plat:'600',op:'前控',motor:'变频',ch:'ODM',volt:'高压',puls:'普通',certs:'UL|FCC|ENERGY STAR|CB',pcode:'WT600-NA-002',s:'2026-03-15',e:'2026-09-30',pm:'王五',status:'delayed',pg:'60%',tr:'TR4',team:['王五','钱七','赵六'],risk:'UL认证EMC整改延期2周',desc:'北美市场600平台变频波轮机'},
+  {id:'P004',name:'540非洲经济型波轮',level:'C类',pri:'3',plat:'540',op:'后控',motor:'定频',ch:'OBG',volt:'低压',puls:'普通',certs:'SABS|SONCAP|PVoC',pcode:'WT540-AF-004',s:'2026-06-01',e:'2026-12-15',pm:'张三',status:'active',pg:'10%',tr:'TR1',team:['张三','周九'],risk:'非洲三国认证周期长',desc:'非洲市场经济型540平台波轮机'},
+  {id:'P005',name:'680欧洲高端波轮',level:'T类',pri:'1',plat:'680',op:'前控',motor:'变频',ch:'ODM',volt:'高压',puls:'搅拌棒',certs:'CE|RoHS|WEEE|ErP|UKCA|CB',pcode:'WT680-EU-005',s:'2026-02-01',e:'2026-08-30',pm:'钱七',status:'done',pg:'100%',tr:'TR6',team:['钱七','孙八','李四'],risk:'',desc:'欧洲市场旗舰680平台搅拌棒波轮机'},
+  {id:'P006',name:'640南美巴西波轮',level:'B类',pri:'2',plat:'640',op:'前控',motor:'变频',ch:'OBG',volt:'高压',puls:'普通',certs:'INMETRO|CB',pcode:'WT640-BR-006',s:'2026-07-01',e:'2027-01-15',pm:'待分配',status:'pending',pg:'0%',tr:'未启动',team:[],risk:'项目经理待分配',desc:'巴西市场640平台变频波轮机'}
+];
+
+// ══ TEAM ══
+var members=[
+  {name:'张三',role:'PDT经理',dept:'PDT',bg:'#C41E3A',load:95,prjs:['640大波轮','540非洲'],resp:'项目开发过程监控和交付管理'},
+  {name:'李四',role:'结构工程师',dept:'研发',bg:'#1565C0',load:80,prjs:['640大波轮','580东南亚'],resp:'方案设计;手板样机;DFMEA'},
+  {name:'王五',role:'电控工程师',dept:'研发',bg:'#F57C00',load:90,prjs:['640大波轮','600北美'],resp:'电控方案;EMC验证'},
+  {name:'赵六',role:'测试代表',dept:'测试',bg:'#2E7D32',load:70,prjs:['640大波轮','600北美'],resp:'测试计划;样机测试'},
+  {name:'钱七',role:'质量代表/PQA',dept:'质量',bg:'#7B1FA2',load:75,prjs:['640大波轮','680欧洲'],resp:'过程质量;TR审查'},
+  {name:'孙八',role:'制造代表',dept:'制造',bg:'#00838F',load:85,prjs:['640大波轮','580东南亚','680欧洲'],resp:'产能评估;试产'},
+  {name:'周九',role:'工业设计师',dept:'设计',bg:'#4E342E',load:65,prjs:['640大波轮','540非洲','580东南亚'],resp:'ID/CMF/UI'}
+];
+
+// ══ TR STANDARD (从袖珍卡提炼) ══
+var trStandard=[
+  {tr:'TR1',name:'概念评审',phase:'概念阶段',desc:'接收Charter，项目启动，完成需求分析和可行性评估',time:'启动+1~2月',items:['Charter接收确认','商业计划书初版','WBS分解表','里程碑计划','项目开工会','知识产权/安全隐私评估'],owner:'PDT经理',checkpoint:'CDCP'},
+  {tr:'TR2',name:'方案评审',phase:'计划阶段',desc:'各模块方案设计完成，DFMEA编制，专利风险评估',time:'TR1+1~2月',items:['各模块方案设计及评审','DFMEA编制与评审','专利风险审查表','成本测算表','质量保障计划','测试计划'],owner:'PDT经理+各代表',checkpoint:'PDCP'},
+  {tr:'TR3',name:'手板评审',phase:'开发阶段',desc:'手板样机制作完成，ID/CMF/UI定版，启动开模T/S',time:'方案定版后1月',items:['手板样机','手板测试报告','问题点清单及整改','ID/UI操作书定稿','启动开模T/S','五新物料识别'],owner:'PDT+研发+模具',checkpoint:'TR3评审'},
+  {tr:'TR4',name:'研发样机评审',phase:'开发阶段',desc:'研发样机组装完成，软硬件联调通过，认证申请',time:'开模后2~3月',items:['研发样机','软硬件联调报告','认证计划&申请','用研测试报告','标准化审查','新物料送检及封样'],owner:'PDT+研发+测试',checkpoint:'TR4评审'},
+  {tr:'TR4A',name:'工艺样机评审',phase:'开发阶段',desc:'工艺样机组装，PFMEA完成，认证证书获取',time:'TR4+1~2月',items:['工艺样机','PFMEA报告','认证证书','公测报告','说明书评审','模具验收'],owner:'PDT+制造+质量',checkpoint:'TR4A评审'},
+  {tr:'TR5',name:'试产评审',phase:'验证阶段',desc:'小批量试产完成，制造系统验证，BOM3转BOM4',time:'TR4A+1~2月',items:['试产问题点清单','制造系统验证','确定商业计划','BOM3转BOM4','输出营销样机计划'],owner:'PDT+制造+营销',checkpoint:'TR5评审'},
+  {tr:'TR6',name:'发布评审',phase:'发布阶段',desc:'产能爬坡验证，项目总结复盘，产品量产上市',time:'TR5+1月',items:['项目总结报告','EWP计划','产能爬坡验证','售后培训','项目复盘输出','产品建档资料'],owner:'PDT+服务',checkpoint:'ADCP'}
+];
+
+// ══ 640 RISK REGISTER ══
+var risks640=[
+  {mod:'性能',title:'脱水无法上高速',desc:'外销区域含水率不达标',level:'high',sol:'整机不平衡设计保证满载脱水OK；电机和排水泵效率提升',owner:'赵飞/赵佳峰',deadline:'TR4'},
+  {mod:'性能',title:'满载能效塞布困难',desc:'满载能效测试负载容易飞出',level:'high',sol:'结构设计保证负载不飞出进入内外桶间',owner:'赵飞',deadline:'TR3'},
+  {mod:'性能',title:'内桶容积设计优化',desc:'外销区域容量需根据桶容积计算',level:'high',sol:'竞品分析，收集主销市场竞品桶容积信息',owner:'/',deadline:'TR2'},
+  {mod:'性能',title:'耗电量较高',desc:'个别外销区域无法达到最高能效等级',level:'high',sol:'采用高效电机，保证满载洗净比',owner:'赵佳峰',deadline:'TR4'},
+  {mod:'电控',title:'主变一体板/主控板硬件新开',desc:'硬件系统可靠度；整机EMC异常',level:'high',sol:'正向降额排查+雷区检查；EMC摸底验证',owner:'张帅丽',deadline:'TR4'},
+  {mod:'电控',title:'显板新开',desc:'触摸异常；EMC异常',level:'mid',sol:'触摸点检；EMC全套摸底确认',owner:'张帅丽',deadline:'TR4'},
+  {mod:'电控',title:'主变一体/显示板/主控板软件新开',desc:'波轮首次使用ITO膜，软件逻辑需重新定义',level:'mid',sol:'白盒+黑盒全场景测试；抗干扰测试',owner:'/',deadline:'TR4A'},
+  {mod:'电气',title:'牵引器拉力不足',desc:'现有100N牵引器可能不足以支撑大波轮',level:'high',sol:'参考竞品决定是否新开更大拉力牵引器',owner:'张保文',deadline:'TR3'},
+  {mod:'电气',title:'电机新开',desc:'DDM电机需同时兼容15/20kg，20kg温升过高',level:'mid',sol:'方案确定后装机摸底',owner:'赵佳峰',deadline:'TR4'},
+  {mod:'质量',title:'640平台首次开发，无测试标准',desc:'大波轮平台首次开发，无相关标准',level:'high',sol:'研发提供技术+竞品标准后共同制定',owner:'赵飞',deadline:'TR3'},
+  {mod:'质量',title:'五新物料无检验标准',desc:'搅拌棒等五新物料无检验标准',level:'high',sol:'研发提供技术+竞品标准后共同制定',owner:'赵飞',deadline:'TR3'},
+  {mod:'质量',title:'测试资源不足',desc:'新平台偏载移行、软件测试频繁调试；工位紧张',level:'high',sol:'研发手板阶段摸底验证；提前排期',owner:'赵飞/聂如涛',deadline:'TR3'},
+  {mod:'质量',title:'16~20kg跨度虚标风险',desc:'外销虚标安规认证、测试风险',level:'high',sol:'按容量/当地标准法规进行',owner:'赵飞',deadline:'TR4'},
+  {mod:'设备',title:'内筒设备周期不足',desc:'需压缩82天方能满足8.30安装样机',level:'high',sol:'压缩立项、寻源时间',owner:'制造代表',deadline:'2026-08-30'},
+  {mod:'设备',title:'箱体设备周期不足',desc:'需压缩37天',level:'high',sol:'压缩寻源和制作时间',owner:'制造代表',deadline:'2026-08-30'},
+  {mod:'设备',title:'冲压设备周期严重不足',desc:'需压缩102天；暂无场地放设备',level:'high',sol:'建议板材厂家冲压后来货',owner:'制造代表',deadline:'2026-08-30'},
+  {mod:'服务',title:'墨西哥首次上洗衣机品类',desc:'服务商经验少；搅拌棒新结构维修待确认',level:'mid',sol:'确保质量可靠性；提升服务商专业性',owner:'金晨曦',deadline:'TR5'}
+];
+
+// ══ EQUIPMENT ══
+var equipment=[
+  {name:'内筒设备',lead:'40天',make:'15天',need:'2026-08-30',gap:'82天',st:'over',detail:'立项+寻源需压缩至8.11前完成'},
+  {name:'箱体设备',lead:'1.5月',make:'10天',need:'2026-08-30',gap:'37天',st:'over',detail:'寻源+制作需同步压缩'},
+  {name:'冲压设备',lead:'120天',make:'15天',need:'2026-08-30',gap:'102天',st:'critical',detail:'建议项目阶段板材厂家冲压后来货'}
+];
+
+// ══ FDS MARKETS ══
+var fdsMarkets=[
+  {reg:'APBG',ct:'泰国',cert:'CB/EMC/软件评估/泰国能效2星',motor:'变频',volt:'220-240V/50Hz'},
+  {reg:'APBG',ct:'菲律宾-14kg',cert:'CB/EMC/BPS/菲律宾能效1级',motor:'变频',volt:'220-240V/60Hz'},
+  {reg:'APBG',ct:'马来西亚',cert:'CB/EMC/马来能效五星',motor:'变频',volt:'220-240V/50Hz'},
+  {reg:'APBG',ct:'澳大利亚',cert:'SAA/C-tick/澳洲能耗4.5/CB',motor:'变频',volt:'220-240V/50Hz'},
+  {reg:'APBG',ct:'台湾',cert:'BSMI/台湾节水金章',motor:'变频',volt:'110-127V/60Hz'},
+  {reg:'APBG',ct:'韩国',cert:'CB/KC/KC-EMC/韩国能效3级',motor:'变频',volt:'220-240V/60Hz'},
+  {reg:'MEABG',ct:'南非/巴基斯坦',cert:'CB',motor:'变频',volt:'220-240V/50Hz'},
+  {reg:'LABG',ct:'厄瓜多尔',cert:'厄瓜多尔能效A',motor:'变频',volt:'110-120V/60Hz'},
+  {reg:'LABG',ct:'哥伦比亚',cert:'哥伦比亚能效A',motor:'定频',volt:'110-120V/60Hz'},
+  {reg:'LABG',ct:'墨西哥',cert:'NOM',motor:'变频',volt:'110-120V/60Hz'}
+];
+
+// ══ APP ENTRY ══
+function enter(r){
+  role=r;document.getElementById('rp').style.display='none';document.getElementById('app').classList.add('on');
+  document.getElementById('ha').textContent=avatars[r];
+  var b=document.getElementById('hr');b.className='hrb '+r;
+  b.textContent={pm:'📐 项目经理',employee:'👷 项目成员',boss:'👔 老板/领导'}[r];
+  buildNav();
+  if(r==='pm')sv('dashboard');else if(r==='employee')sv('mytasks');else sv('dashboard');
+  calY=new Date().getFullYear();calM=new Date().getMonth();
+}
+function back(){document.getElementById('app').classList.remove('on');document.getElementById('rp').style.display='flex';role='';}
+
+function buildNav(){
+  var t=document.getElementById('ht'),s=document.getElementById('sbi');
+  if(role==='pm'){
+    t.innerHTML=[
+      '<button class="ht on" data-v="dashboard">'+ic('dash','ics')+' 仪表盘</button>',
+      '<button class="ht" data-v="projects">'+ic('proj','ics')+' 项目列表</button>',
+      '<button class="ht" data-v="newproject">'+ic('plus','ics')+' 新建项目</button>',
+      '<button class="ht" data-v="timeline">'+ic('tl','ics')+' 时间线</button>',
+      '<button class="ht" data-v="gantt">'+ic('gantt','ics')+' 甘特图</button>',
+      '<button class="ht" data-v="risk">'+ic('risk','ics')+' 风险评估</button>',
+      '<button class="ht" data-v="equipment">'+ic('equip','ics')+' 设备周期</button>',
+      '<button class="ht" data-v="calendar">'+ic('cal','ics')+' 项目日历</button>',
+      '<button class="ht" data-v="resources">'+ic('res','ics')+' 资源池</button>'
+    ].join('');
+    s.innerHTML=[
+      '<div class="sec"><div class="sl">总览</div>',
+        '<div class="si on" data-v="dashboard">'+ic('dash','ics')+' 仪表盘</div>',
+        '<div class="si" data-v="projects">'+ic('proj','ics')+' 项目列表</div>',
+      '</div><div class="sec"><div class="sl">核心操作</div>',
+        '<div class="si" data-v="newproject">'+ic('plus','ics')+' 新建项目</div>',
+        '<div class="si" data-v="timeline">'+ic('tl','ics')+' 时间线规范</div>',
+        '<div class="si" data-v="gantt">'+ic('gantt','ics')+' 甘特图</div>',
+        '<div class="si" data-v="calendar">'+ic('cal','ics')+' 项目日历</div>',
+      '</div><div class="sec"><div class="sl">640专项</div>',
+        '<div class="si" data-v="risk">'+ic('risk','ics')+' 风险评估</div>',
+        '<div class="si" data-v="equipment">'+ic('equip','ics')+' 设备周期</div>',
+      '</div><div class="sec"><div class="sl">团队</div>',
+        '<div class="si" data-v="resources">'+ic('res','ics')+' 资源池</div>',
+      '</div>'
+    ].join('');
+    document.getElementById('sb').style.display='flex';document.getElementById('sb').classList.remove('collapsed');
+  }else if(role==='employee'){
+    t.innerHTML=[
+      '<button class="ht on" data-v="mytasks">'+ic('task','ics')+' 我的任务</button>',
+      '<button class="ht" data-v="calendar">'+ic('cal','ics')+' 项目日历</button>',
+      '<button class="ht" data-v="messages">'+ic('msg','ics')+' 消息</button>'
+    ].join('');s.innerHTML='';document.getElementById('sb').style.display='none';
+  }else{
+    t.innerHTML=[
+      '<button class="ht on" data-v="dashboard">'+ic('dash','ics')+' 管理驾驶舱</button>',
+      '<button class="ht" data-v="projects">'+ic('proj','ics')+' 项目总览</button>',
+      '<button class="ht" data-v="gantt">'+ic('gantt','ics')+' 甘特图</button>',
+      '<button class="ht" data-v="resources">'+ic('res','ics')+' 人员总览</button>'
+    ].join('');s.innerHTML='';document.getElementById('sb').style.display='none';
+  }
+  document.querySelectorAll('#ht .ht').forEach(function(x){x.addEventListener('click',function(){sv(this.dataset.v)})});
+  document.querySelectorAll('#sbi .si').forEach(function(x){x.addEventListener('click',function(){sv(this.dataset.v)})});
+}
+
+function sv(v){
+  view=v;
+  document.querySelectorAll('#ht .ht').forEach(function(x){x.classList.remove('on')});
+  document.querySelectorAll('#sbi .si').forEach(function(x){x.classList.remove('on')});
+  var ht=document.querySelector('#ht .ht[data-v="'+v+'"]');if(ht)ht.classList.add('on');
+  var si=document.querySelector('#sbi .si[data-v="'+v+'"]');if(si)si.classList.add('on');
+  document.getElementById('ct').innerHTML=renderV(v);
+  if(v==='newproject'){selCerts=[];document.getElementById('selCerts').textContent='未选择';}
+}
+function toggleSb(){document.getElementById('sb').classList.toggle('collapsed');}
+
+function renderV(v){
+  switch(v){
+    case 'dashboard':return dash();case 'projects':return projList();
+    case 'newproject':return newProj();case 'timeline':return timeline();
+    case 'gantt':return gantt();case 'risk':return riskV();
+    case 'equipment':return equipV();case 'calendar':return calendar();
+    case 'resources':return resources();case 'mytasks':return myTasks();
+    case 'messages':return messages();default:return dash();
+  }
+}
+
+// ═══════════════════ DASHBOARD ═══════════════════
+function dash(){
+  var active=projects.filter(function(p){return p.status==='active'||p.status==='delayed'}).length;
+  var delayed=projects.filter(function(p){return p.status==='delayed'}).length;
+  var done=projects.filter(function(p){return p.status==='done'}).length;
+  var over=members.filter(function(m){return m.load>=85}).length;
+  var highRiskCount=risks640.filter(function(r){return r.level==='high'}).length;
+  return [
+    '<div class="sts">',
+      '<div class="stc"><div class="stci r">'+ic('proj','ics')+'</div><div><div class="stcv">'+active+'</div><div class="stcl">进行中项目</div><div class="stcc up">↑ 较上月 +2</div></div></div>',
+      '<div class="stc"><div class="stci g">'+ic('check','ics')+'</div><div><div class="stcv">'+done+'</div><div class="stcl">已交付项目</div><div class="stcc up">按期率 83%</div></div></div>',
+      '<div class="stc alt"><div class="stci a">'+ic('alert','ics')+'</div><div><div class="stcv">'+delayed+'</div><div class="stcl">延期项目</div><div class="stcc dn">需立即关注</div></div></div>',
+      '<div class="stc"><div class="stci b">'+ic('user','ics')+'</div><div><div class="stcv">'+over+'人</div><div class="stcl">高负载人员</div><div class="stcc dn">王五 90%、张三 95%</div></div></div>',
+    '</div>',
+    '<div class="g2">',
+      '<div class="cd"><div class="cdh"><h3>项目健康度</h3><button class="btn btn-o btn-sm" onclick="sv(\'projects\')">查看全部 →</button></div>',
+        '<div style="display:flex;align-items:center;gap:20px;padding:6px 0;">',
+          '<div style="position:relative;width:110px;height:110px;"><svg width="110" height="110" viewBox="0 0 110 110" style="transform:rotate(-90deg)"><circle cx="55" cy="55" r="46" fill="none" stroke="#EEE" stroke-width="8"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--r)" stroke-width="8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="115"/></svg>',
+          '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:26px;font-weight:700;color:var(--r);">60%</div><div style="font-size:10px;color:#666;">健康率</div></div></div>',
+          '<div style="flex:1;font-size:12px;color:#666;line-height:2.2;"><div>🟢 正常推进：<strong style="color:var(--t);">3个</strong></div><div>🟡 需关注：<strong style="color:var(--t);">2个</strong></div><div>🔴 严重延期：<strong style="color:var(--t);">1个</strong></div><div>⚪ 未启动：<strong style="color:var(--t);">1个</strong></div></div>',
+        '</div>',
+      '</div>',
+      '<div class="cd"><div class="cdh"><h3>团队负载 TOP5</h3><span style="font-size:11px;color:#999;">本周</span></div>',
+        members.slice(0,5).map(function(t){return '<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;"><span>'+t.name+' · '+t.role+'</span><span style="font-weight:600;color:'+(t.load>=85?'var(--r)':t.load>=75?'var(--a)':'var(--i)')+';">'+t.load+'%</span></div><div class="pgb"><div class="pgf '+(t.load>=85?'r':t.load>=75?'a':'b')+'" style="width:'+t.load+'%"></div></div></div>'}).join(''),
+      '</div>',
+    '</div>',
+    '<div class="g2">',
+      '<div class="cd"><div class="cdh"><h3>⭐ 重点项目：640大波轮</h3><button class="btn btn-o btn-sm" onclick="sv(\'timeline\')">时间线 →</button></div>',
+        '<div style="font-size:11px;color:var(--t2);margin-bottom:8px;">T+ 级 · 全球化平台 · TR3手板评审阶段 · '+highRiskCount+'项高风险</div>',
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">',
+          '<span class="bdg bdg-e">⚠ 设备缺口</span><span class="bdg bdg-e">冲压102天</span><span class="bdg bdg-e">内筒82天</span><span class="bdg bdg-e">箱体37天</span>',
+        '</div>',
+        '<div style="font-size:10px;color:var(--t3);">'+projectCount+'个项目 · 10人核心团队 · 2026.2 → 2027.4（14.5个月）</div>',
+      '</div>',
+      '<div class="cd"><div class="cdh"><h3>风险分布（640专项）</h3><button class="btn btn-o btn-sm" onclick="sv(\'risk\')">查看全部 →</button></div>',
+        ['性能','电控','电气','质量','设备','服务'].map(function(m){
+          var cnt=risks640.filter(function(r){return r.mod===m}).length;
+          var h=risks640.filter(function(r){return r.mod===m&&r.level==='high'}).length;
+          return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;"><span style="width:36px;color:var(--t2);">'+m+'</span><div class="pgb" style="flex:1;"><div class="pgf '+(h>0?'r':'a')+'" style="width:'+(cnt/17*100)+'%"></div></div><span style="min-width:40px;text-align:right;font-size:10px;color:var(--t2);">'+cnt+'项'+(h>0?' ⚠':'')+'</span></div>'
+        }).join(''),
+        '<div style="margin-top:6px;font-size:10px;color:var(--t3);"><span class="bdg bdg-h">高风险 '+highRiskCount+'项</span> <span class="bdg bdg-m">中风险 '+(risks640.length-highRiskCount)+'项</span></div>',
+      '</div>',
+    '</div>',
+    '<div class="cd"><div class="cdh"><h3>最近动态</h3></div>',
+      '<div class="ai"><div class="ad" style="background:var(--r);"></div><div style="flex:1;"><strong>孙八</strong> @张三：冲压设备周期差102天，建议项目阶段板材厂家冲压后来货</div><div class="atime">10分钟前</div></div>',
+      '<div class="ai"><div class="ad" style="background:var(--a);"></div><div style="flex:1;"><strong>王五</strong> @张三：WT-600北美 UL认证EMC整改需协调供应商，预计延期2周</div><div class="atime">1小时前</div></div>',
+      '<div class="ai"><div class="ad" style="background:var(--i);"></div><div style="flex:1;"><strong>李四</strong> @钱七：WT-580东南亚 印尼SNI认证需补充样品</div><div class="atime">昨天</div></div>',
+      '<div class="ai"><div class="ad" style="background:var(--g);"></div><div style="flex:1;"><strong>WT-680欧洲高端波轮</strong> 已通过ADCP评审，项目按期交付</div><div class="atime">6月30日</div></div>',
+    '</div>'
+  ].join('');
+}
+
+// ═══════════════════ PROJECT LIST ═══════════════════
+function projList(){
+  var rows=projects.map(function(p){
+    var sb=p.status==='done'?'bdg-ok':p.status==='delayed'?'bdg-e':p.status==='pending'?'bdg-g':'bdg-i';
+    var st=p.status==='done'?'已完成':p.status==='delayed'?'延期':p.status==='pending'?'待启动':'进行中';
+    var pc=p.status==='done'?'g':p.status==='delayed'?'r':'b';
+    return '<tr data-id="'+p.id+'"><td style="font-weight:600;cursor:pointer;" onclick="openPD(\''+p.id+'\')">'+(p.star?'⭐ ':'')+p.name+'</td><td><span class="bdg bdg-r">'+p.level+'</span></td><td>'+p.pm+'</td><td><span class="bdg '+sb+'">'+st+'</span></td><td><span class="bdg bdg-r">'+p.tr+'</span></td><td><div class="pg"><div class="pgb" style="width:70px;"><div class="pgf '+pc+'" style="width:'+p.pg+'"></div></div><span style="font-size:10px;color:#666;">'+p.pg+'</span></div></td><td style="color:'+(p.status==='delayed'?'var(--r)':'')+'">'+p.e+(p.status==='delayed'?' ⚠':'')+'</td><td>'+p.team.slice(0,2).join('、')+(p.team.length>2?' 等':'')+'</td><td><button class="btn btn-o btn-sm" onclick="event.stopPropagation();openPD(\''+p.id+'\')">详情</button></td></tr>';
+  }).join('');
+  return [
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">',
+      '<div class="tfs" style="margin-bottom:0;"><button class="fbtn on" onclick="fPj(\'all\',this)">全部</button><button class="fbtn" onclick="fPj(\'active\',this)">进行中</button><button class="fbtn" onclick="fPj(\'delayed\',this)">延期</button><button class="fbtn" onclick="fPj(\'done\',this)">已完成</button></div>',
+      '<button class="btn btn-p" onclick="sv(\'newproject\')">'+ic('plus','ics')+' 新建项目</button>',
+    '</div>',
+    '<div class="cd" style="padding:0;"><div class="tw shint"><table><thead><tr><th>项目名称</th><th>等级</th><th>PM</th><th>状态</th><th>当前TR</th><th>进度</th><th>截止日期</th><th>团队</th><th>操作</th></tr></thead><tbody id="pjBody">'+rows+'</tbody></table></div></div>'
+  ].join('');
+}
+function fPj(f,btn){
+  document.querySelectorAll('#pjBody tr').forEach(function(r){
+    if(f==='all'){r.style.display='';return;}
+    var p=projects.find(function(x){return x.id===r.dataset.id});if(!p)return;
+    r.style.display=(f==='done'&&p.status==='done')||(f==='active'&&(p.status==='active'||p.status==='delayed'))||(f==='delayed'&&p.status==='delayed')?'':'none';
+  });
+}
+
+// ═══════════════════ NEW PROJECT (COMPLETE FLOW) ═══════════════════
+function newProj(){
+  return [
+    '<div class="cd" style="max-width:960px;"><div class="cdh"><h3>新建项目 — 产品信息录入</h3><span style="font-size:11px;color:var(--t3);">创建后自动生成TR1-TR6标准时间线</span></div>',
+    '<div class="fs"><div class="fst">📎 快捷导入</div>',
+      '<div style="display:flex;gap:14px;">',
+        '<div class="upz" style="flex:1;" onclick="toast(\'Excel导入：上传.xlsx/.csv文件，自动解析填表\',\'inf\')"><div class="uzi">'+ic('up','icl')+'</div><div class="uzt">上传 Excel 表格</div><div class="uzh">支持 .xlsx / .csv</div></div>',
+        '<div class="upz" style="flex:1;" onclick="toast(\'图片识别：上传产品规格书图片，OCR自动识别\',\'inf\')"><div class="uzi">'+ic('cam','icl')+'</div><div class="uzt">上传规格书图片</div><div class="uzh">智能 OCR 识别填表</div></div>',
+      '</div>',
+    '</div>',
+    '<div class="fs"><div class="fst">📋 基础信息</div><div class="fg">',
+      '<div class="ff"><label>项目名称<span class="rq">*</span></label><input placeholder="例：WT-640 日本市场波轮" id="np_name"></div>',
+      '<div class="ff"><label>母机型编码<span class="rq">*</span></label><input placeholder="例：WT640-JP-001" id="np_code"></div>',
+      '<div class="ff"><label>项目等级<span class="rq">*</span></label><select id="np_level"><option value="">请选择</option><option>T类</option><option>A类</option><option>B类</option><option>C类</option><option>D类</option></select></div>',
+      '<div class="ff"><label>优先级<span class="rq">*</span></label><select id="np_pri"><option value="">请选择</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>',
+      '<div class="ff"><label>项目经理<span class="rq">*</span></label><select id="np_pm"><option value="">请选择</option>'+members.map(function(m){return '<option>'+m.name+'</option>'}).join('')+'</select></div>',
+      '<div class="ff"><label>团队人员</label><input placeholder="输入姓名，用、分隔" id="np_team"></div>',
+    '</div></div>',
+    '<div class="fs"><div class="fst">🔧 产品规格</div><div class="fg3">',
+      '<div class="ff"><label>平台<span class="rq">*</span></label><select id="np_plat"><option value="">请选择</option><option>540</option><option>580</option><option>600</option><option>640</option><option>680</option></select></div>',
+      '<div class="ff"><label>操作方式<span class="rq">*</span></label><select id="np_op"><option value="">请选择</option><option>前控</option><option>后控</option></select></div>',
+      '<div class="ff"><label>电机类型<span class="rq">*</span></label><select id="np_motor"><option value="">请选择</option><option>变频</option><option>定频</option></select></div>',
+      '<div class="ff"><label>渠道<span class="rq">*</span></label><select id="np_ch"><option value="">请选择</option><option>OBG</option><option>ODM</option><option>OEM</option></select></div>',
+      '<div class="ff"><label>电压规格<span class="rq">*</span></label><select id="np_volt"><option value="">请选择</option><option>高压</option><option>低压</option></select></div>',
+      '<div class="ff"><label>波轮类型<span class="rq">*</span></label><select id="np_puls"><option value="">请选择</option><option>普通</option><option>搅拌棒</option></select></div>',
+    '</div></div>',
+    '<div class="fs"><div class="fst">🌐 认证标准（可多选）</div>',
+      [{t:'🇨🇳 中国大陆',opts:['CCC','CQC节能','CQC节水']},{t:'🇯🇵 日本 · 🇰🇷 韩国',opts:['PSE','KC']},{t:'🇪🇺 欧洲 · 🇬🇧 英国',opts:['CE','RoHS','WEEE','ErP','UKCA']},{t:'🇺🇸 北美',opts:['UL','ETL','FCC','ENERGY STAR']},{t:'🇦🇺 澳新 · 🇧🇷 巴西',opts:['RCM','WaterMark','GEMS','INMETRO']},{t:'🌏 东南亚',opts:['TISI(泰国)','SNI(印尼)','SIRIM(马来)','PS/ICC(菲)','Safety Mark(新)','CR(越南)']},{t:'🌍 非洲',opts:['SABS(南非)','SONCAP(尼日)','PVoC(东非)','EOS(埃及)']},{t:'🇸🇦 中东 · 🇷🇺 欧亚',opts:['SASO(沙特)','ESMA(阿联酋)','EAC']},{t:'🌐 国际',opts:['CB']}].map(function(g){
+        return '<div class="cg"><div class="cgt">'+g.t+'</div><div class="cos">'+g.opts.map(function(o){return '<span class="co" onclick="togCert(this)">'+o+'</span>'}).join('')+'</div></div>';
+      }).join(''),
+      '<div style="margin-top:10px;font-size:12px;color:#999;">已选认证：<span id="selCerts" style="color:var(--r);font-weight:600;">未选择</span></div>',
+    '</div>',
+    '<div class="fs"><div class="fst">📅 项目时间与描述</div><div class="fg">',
+      '<div class="ff"><label>项目开始日期<span class="rq">*</span></label><input type="date" id="np_s"></div>',
+      '<div class="ff"><label>项目截止日期<span class="rq">*</span></label><input type="date" id="np_e"></div>',
+      '<div class="ff" style="grid-column:1/-1;"><label>项目描述</label><textarea id="np_desc" placeholder="简要描述项目背景和市场定位"></textarea></div>',
+    '</div></div>',
+    '<div style="display:flex;gap:10px;padding-top:16px;border-top:1px solid var(--b);">',
+      '<button class="btn btn-o" onclick="sv(\'projects\')">取消</button>',
+      '<button class="btn btn-p btn-lg" onclick="submitNP()">✅ 创建项目并进入时间线</button>',
+    '</div></div>'
+  ].join('');
+}
+function togCert(el){el.classList.toggle('sel');var t=el.textContent.trim();if(el.classList.contains('sel')){if(selCerts.indexOf(t)===-1)selCerts.push(t)}else{selCerts=selCerts.filter(function(c){return c!==t})};document.getElementById('selCerts').textContent=selCerts.length?selCerts.join('、'):'未选择';}
+
+function submitNP(){
+  var n=document.getElementById('np_name')?.value;
+  if(!n){toast('请填写项目名称','err');return;}
+  var s=document.getElementById('np_s')?.value;var e=document.getElementById('np_e')?.value;
+  if(!s||!e){toast('请选择项目起止日期','err');return;}
+  projectCount++;
+  var newId='P'+String(projectCount).padStart(3,'0');
+  var pm=document.getElementById('np_pm')?.value||'待分配';
+  var lev=document.getElementById('np_level')?.value||'B类';
+  var pr=document.getElementById('np_pri')?.value||'2';
+  var teamStr=document.getElementById('np_team')?.value||'';
+  var team=teamStr?teamStr.split('、').map(function(t){return t.trim()}).filter(Boolean):[];
+  if(team.length===0)team=[pm];
+  var certStr=selCerts.join('|')||'待确定';
+  var desc=document.getElementById('np_desc')?.value||'';
+  projects.push({
+    id:newId,name:n,level:lev,pri:pr,
+    plat:document.getElementById('np_plat')?.value||'',op:document.getElementById('np_op')?.value||'',
+    motor:document.getElementById('np_motor')?.value||'',ch:document.getElementById('np_ch')?.value||'',
+    volt:document.getElementById('np_volt')?.value||'',puls:document.getElementById('np_puls')?.value||'',
+    certs:certStr,pcode:document.getElementById('np_code')?.value||'',s:s,e:e,
+    pm:pm,status:'active',pg:'0%',tr:'TR1',team:team,risk:'',desc:desc,star:false
+  });
+  toast('项目「'+n+'」创建成功！已自动生成TR1-TR6时间线','ok');
+  setTimeout(function(){sv('timeline')},1000);
+}
+
+// ═══════════════════ TIMELINE ═══════════════════
+function timeline(){
+  // Show 640 project first, or the last created project
+  var p=projects.find(function(x){return x.id==='P001'})||projects[projects.length-1];
+  if(!p)return '<div class="empty"><div class="ei">'+ic('tl','icl')+'</div><h3>暂无项目</h3><p>请先创建一个项目</p><button class="btn btn-p" onclick="sv(\'newproject\')">'+ic('plus','ics')+' 新建项目</button></div>';
+
+  var today=new Date();var todayStr=today.toISOString().split('T')[0];
+  var startDate=new Date(p.s);
+  var endDate=new Date(p.e);
+  var totalDays=Math.ceil((endDate-startDate)/(1000*60*60*24));
+  var elapsedDays=Math.ceil((today-startDate)/(1000*60*60*24));
+  var currentTRIdx=p.tr==='未启动'?-1:parseInt(p.tr.replace('TR',''))-1;
+
+  var nodes=trStandard.map(function(def,i){
+    // Calculate date for each TR based on project start
+    var trStart=new Date(startDate);
+    var trEnd=new Date(startDate);
+    var offset=0;
+    if(i===0)offset=0;else if(i===1)offset=Math.round(totalDays*0.12);else if(i===2)offset=Math.round(totalDays*0.22);else if(i===3)offset=Math.round(totalDays*0.42);else if(i===4)offset=Math.round(totalDays*0.58);else if(i===5)offset=Math.round(totalDays*0.75);else offset=Math.round(totalDays*0.88);
+    trStart.setDate(startDate.getDate()+offset);
+    // next offset
+    var nextOff=i<6?(i===0?Math.round(totalDays*0.12):i===1?Math.round(totalDays*0.22):i===2?Math.round(totalDays*0.42):i===3?Math.round(totalDays*0.58):i===4?Math.round(totalDays*0.75):Math.round(totalDays*0.88)):totalDays;
+    trEnd.setDate(startDate.getDate()+nextOff-1);
+    var trStartStr=trStart.toISOString().split('T')[0];
+    var trEndStr=trEnd.toISOString().split('T')[0];
+
+    var isDone=currentTRIdx>i;
+    var isOn=currentTRIdx===i;
+    var isOff=!isDone&&!isOn;
+    var dotCls=isDone?'ok':isOn?'on':'off';
+    var cardCls=isOn?' on':'';
+    return '<div class="trn"><div class="trd '+dotCls+'">'+(isDone?'✓':def.tr)+'</div><div class="trc'+cardCls+'"><div class="trch"><h4>'+def.tr+' · '+def.name+'</h4><span class="trcd">'+ic('cal','ics')+' '+def.phase+' | '+def.time+'</span></div><div class="trdesc">'+def.desc+'</div><div class="trm"><span>'+ic('cal','ics')+' '+trStartStr+' → '+trEndStr+'</span><span>'+ic('user','ics')+' 负责人：'+def.owner+'</span><span>'+ic('check','ics')+' 检查点：'+def.checkpoint+'</span></div><div class="trcl">'+def.items.map(function(item){return '<div class="trci"><div class="trck'+(isDone?' ok':'')+'" onclick="event.stopPropagation();this.classList.toggle(\'ok\')"></div>'+item+'</div>'}).join('')+'</div></div></div>';
+  }).join('');
+
+  var projOpts=projects.filter(function(x){return x.status!=='pending'}).map(function(x){return '<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+(x.star?'⭐ ':'')+x.name+'</option>'}).join('');
+
+  return [
+    '<div class="cd"><div class="cdh"><h3>'+ic('tl','ics')+' 项目时间线拆解 — TR1-TR6 标准规范</h3>',
+      '<div style="display:flex;gap:8px;align-items:center;"><select style="padding:6px 10px;border:1px solid var(--b);border-radius:6px;font-size:12px;" onchange="switchTimelineProj(this.value)">'+projOpts+'</select><button class="btn btn-o btn-sm" onclick="sv(\'gantt\')">'+ic('gantt','ics')+' 甘特图 →</button></div>',
+    '</div>',
+    '<div style="display:flex;gap:20px;font-size:10px;margin-bottom:12px;color:var(--t2);">',
+      '<span>📋 '+p.name+(p.star?' ⭐':'')+' · '+p.level+' · '+p.tr+'阶段</span>',
+      '<span>📅 '+p.s+' → '+p.e+'（约'+(Math.round(totalDays/30.4))+'个月）</span>',
+      '<span>👥 '+p.team.length+'人</span>',
+    '</div>',
+    '<div style="display:flex;gap:20px;font-size:10px;margin-bottom:14px;"><span style="color:var(--g);">● 已完成</span><span style="color:var(--r);">● 当前阶段</span><span style="color:#CCC;">● 未开始</span></div>',
+    '<div class="tr-s">'+nodes+'</div>',
+    '<div style="padding-top:16px;border-top:1px solid var(--b);display:flex;gap:8px;">',
+      '<button class="btn btn-p btn-sm">💾 保存排期</button>',
+      '<button class="btn btn-o btn-sm" onclick="toast(\'已@通知各阶段负责人\',\'ok\')">'+ic('at','ics')+' @通知各节点负责人</button>',
+      '<button class="btn btn-o btn-sm" onclick="toast(\'实际产品中此处导出时间线PDF\',\'inf\')">'+ic('export','ics')+' 导出PDF</button>',
+    '</div></div>'
+  ].join('');
+}
+function switchTimelineProj(id){var p=projects.find(function(x){return x.id===id});if(!p)return;sv('timeline');}
+
+// ═══════════════════ GANTT ═══════════════════
+function gantt(){
+  var allProjs=projects.filter(function(p){return p.status!=='pending'});
+  var mn=['26.1','26.2','26.3','26.4','26.5','26.6','26.7','26.8','26.9','26.10','26.11','26.12','27.1','27.2','27.3','27.4'];
+  var start=new Date('2026-01-01'),end=new Date('2027-05-01');
+  var td=(end-start)/(1000*60*60*24);
+  var tm=5.83;
+
+  var rows=allProjs.map(function(p){
+    var sm=parseInt(p.s.split('-')[1]),em=parseInt(p.e.split('-')[1]);
+    var sy=parseInt(p.s.split('-')[0]),ey=parseInt(p.e.split('-')[0]);
+    var lm=(sm+(sy-2026)*12-1),wm=(em-sm+(ey-sy)*12+1);
+    var l=lm/12*100,w=wm/12*100;
+    var bc='b';if(p.status==='done')bc='g';else if(p.status==='delayed')bc='r';else if(p.star)bc='r';
+    return '<div class="grow"><div class="grl">'+(p.star?'⭐ ':'')+p.name+'</div><div class="grc"><div class="gbar '+bc+'" style="left:'+l+'%;width:'+w+'%;" onclick="openPD(\''+p.id+'\')">'+(p.star?'重点 ':'')+p.tr+' · '+p.pg+'</div></div></div>';
+  }).join('');
+
+  // Add 640 critical path rows
+  var criticalRows=[
+    {l:'🤖 设备线（640）',bar:'<div class="gbar a" style="left:58%;width:12%;" title="设备缺口">⚠ 缺口</div>'},
+    {l:'🔴 风险区（640）',bar:'<div class="gbar r" style="left:40%;width:30%;" title="高风险集中区" onclick="sv(\'risk\')">17项风险</div>'}
+  ];
+
+  return [
+    '<div class="cd"><div class="cdh"><h3>'+ic('gantt','ics')+' 项目甘特图 · 2026-2027</h3>',
+      '<div style="display:flex;gap:6px;align-items:center;"><span style="font-size:10px;color:var(--t3);">← 拖动 →</span><button class="btn btn-o btn-sm">全年</button></div>',
+    '</div>',
+    '<div class="gw shint"><div class="gh"><div class="glc">项目名称</div><div class="gms">'+mn.map(function(m){return '<div class="gm">'+m+'</div>'}).join('')+'</div></div>',
+      rows,
+      criticalRows.map(function(r){return '<div class="grow"><div class="grl">'+r.l+'</div><div class="grc">'+r.bar+'</div></div>'}).join(''),
+      '<div style="position:relative;margin-top:4px;"><div class="gmm" style="left:'+(tm/17*100)+'%;top:-'+(allProjs.length*34+70)+'px;bottom:0;"><span>今天 6/28</span></div></div>',
+    '</div>',
+    '<div style="display:flex;gap:16px;font-size:10px;color:var(--t3);padding-top:8px;"><span>🟦 正常</span><span>🟥 延期/重点</span><span>🟩 已完成</span><span>🟧 预警</span><span style="color:var(--r);">┃ 今天</span></div></div>'
+  ].join('');
+}
+
+// ═══════════════════ RISK VIEW ═══════════════════
+function riskV(){
+  var high=risks640.filter(function(r){return r.level==='high'});
+  var mid=risks640.filter(function(r){return r.level==='mid'});
+  return [
+    '<div class="cd"><div class="cdh"><h3>'+ic('risk','ics')+' 640大波轮项目 — 风险评估全览</h3><span class="bdg bdg-e">'+high.length+'项高风险</span></div>',
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">',
+      '<div class="tfs" style="margin-bottom:0;"><button class="fbtn on" onclick="fRisk(\'all\',this)">全部 '+risks640.length+'项</button><button class="fbtn" onclick="fRisk(\'high\',this)">高风险 '+high.length+'项</button><button class="fbtn" onclick="fRisk(\'mid\',this)">中风险 '+mid.length+'项</button></div>',
+      '<button class="btn btn-o btn-sm" onclick="toast(\'导出风险评估报告PDF\',\'inf\')">'+ic('export','ics')+' 导出报告</button>',
+    '</div>',
+    '<div class="risk-grid" id="rg">'+risks640.map(function(r){return '<div class="rsk '+r.level+'" data-level="'+r.level+'"><div class="rsk-hd"><span class="bdg '+(r.level==='high'?'bdg-h':'bdg-m')+'">'+(r.level==='high'?'高':'中')+'</span><span class="rsk-mod">'+r.mod+'</span></div><div class="rsk-title">'+r.title+'</div><div class="rsk-desc">'+r.desc+'</div><div class="rsk-sol">💡 '+r.sol+'</div><div class="rsk-owner">👤 '+r.owner+' · ⏰ '+r.deadline+'</div></div>'}).join('')+'</div>',
+    '<div style="margin-top:16px;padding:14px;background:var(--rl);border-radius:var(--r10);border:1px solid var(--rb);font-size:11px;color:var(--r);"><strong>6440专项结论：</strong>性能、质量、设备三大模块风险最为集中。设备周期为最大瓶颈——冲压设备缺口102天、内筒82天、箱体37天，需紧急决策。</div>',
+    '</div>'
+  ].join('');
+}
+function fRisk(f,btn){
+  document.querySelectorAll('#rg .rsk').forEach(function(c){c.style.display=(f==='all'||c.dataset.level===f)?'':'none'});
+}
+
+// ═══════════════════ EQUIPMENT ═══════════════════
+function equipV(){
+  return [
+    '<div class="cd"><div class="cdh"><h3>'+ic('equip','ics')+' 640大波轮 — 设备周期评估</h3><span class="bdg bdg-e">关键瓶颈</span></div>',
+    '<div style="margin-bottom:16px;font-size:12px;color:var(--t2);">三项设备均<strong style="color:var(--r);">无法满足2026年8月30日安装样机</strong>需求，是当前项目最严重瓶颈。</div>',
+    '<div class="g2">',
+      equipment.map(function(e){return '<div class="cd" style="border-left:3px solid '+(e.st==='critical'?'var(--r)':'var(--a)')+'!important;margin-bottom:0;"><div class="cdh"><h3>'+e.name+'</h3><span class="bdg '+(e.st==='critical'?'bdg-e':'bdg-w')+'">缺口 '+e.gap+'</span></div><div style="font-size:11px;color:var(--t2);line-height:2;"><div>📋 立项：1个月</div><div>🔍 寻源：'+e.lead+'</div><div>🔧 制作：'+e.make+'</div><div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--b);"><strong>需求时间：</strong><span style="color:var(--r);">'+e.need+'</span></div><div style="margin-top:4px;color:var(--r);">⚠ '+e.detail+'</div></div></div>'}).join(''),
+    '</div>',
+    '<div style="margin-top:16px;padding:14px;background:var(--rl);border-radius:var(--r10);border:1px solid var(--rb);font-size:11px;color:var(--r);"><strong>综合结论：</strong>箱体、内筒、冲压设备制作安装周期均严重不足。冲压建议项目阶段板材厂家冲压后来货；内筒和箱体需大幅压缩立项寻源时间。工厂位置需提前规划，目前暂无场地放置设备。</div></div>'
+  ].join('');
+}
+
+// ═══════════════════ CALENDAR ═══════════════════
+function calendar(){
+  var mn=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  var wh=['日','一','二','三','四','五','六'];
+  var fd=new Date(calY,calM,1).getDay(),dim=new Date(calY,calM+1,0).getDate();
+  var prevDim=new Date(calY,calM,0).getDate();
+  var today=new Date();var isCM=today.getFullYear()===calY&&today.getMonth()===calM;
+  var keyDates={};
+  projects.forEach(function(p){
+    if(p.status==='pending')return;
+    var ed=new Date(p.e);var em=ed.getMonth(),edt=ed.getDate();
+    if(em===calM)keyDates[edt]=(keyDates[edt]||'')+'<span class="cev tr">'+p.name.slice(0,8)+'截止</span>';
+    // Add TR milestone markers approximately
+    if(p.star&&p.tr!=='未启动'){
+      var trIdx=parseInt(p.tr.replace('TR',''))-1;
+      var totalMo=Math.ceil((new Date(p.e)-new Date(p.s))/(1000*60*60*24)/30.4);
+      var trMo=Math.round(3+trIdx*1.8);
+      var trDt=Math.min(28,10+trIdx*2);
+      if(calM===trMo)keyDates[trDt]=(keyDates[trDt]||'')+'<span class="cev risk">'+p.tr+'节点</span>';
+    }
+  });
+  var cells='';
+  for(var i=fd-1;i>=0;i--)cells+='<div class="caldy om"><div class="dn">'+(prevDim-i)+'</div></div>';
+  for(var d=1;d<=dim;d++){
+    var isToday=isCM&&d===today.getDate();
+    cells+='<div class="caldy'+(isToday?' tdy':'')+'" onclick="calClick('+calY+','+(calM+1)+','+d+')"><div class="dn">'+d+'</div>'+(keyDates[d]||'')+'</div>';
+  }
+  var rem=7-((fd+dim)%7);if(rem<7)for(d=1;d<=rem;d++)cells+='<div class="caldy om"><div class="dn">'+d+'</div></div>';
+  return [
+    '<div class="cd"><div class="calh"><div class="caln"><button onclick="calPrev()">'+ic('al','ics')+'</button><span class="calt">'+calY+'年 '+mn[calM]+'</span><button onclick="calNext()">'+ic('ar','ics')+'</button><button class="btn btn-o btn-sm" onclick="calToday()" style="margin-left:4px;">今天</button></div></div>',
+    '<div class="calg">'+wh.map(function(w){return '<div class="caldh">'+w+'</div>'}).join('')+cells+'</div></div>'
+  ].join('');
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}sv('calendar');}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}sv('calendar');}
+function calToday(){calY=new Date().getFullYear();calM=new Date().getMonth();sv('calendar');}
+function calClick(y,m,d){toast('已选择 '+y+'年'+m+'月'+d+'日','inf');}
+
+// ═══════════════════ RESOURCES ═══════════════════
+function resources(){
+  var cards=members.map(function(t){return '<div class="rcard'+(t.load>=85?' over':'')+'" data-load="'+(t.load>=85?'over':t.load>=75?'hi':'ok')+'"><div class="rav" style="background:'+t.bg+';">'+t.name[0]+'</div><div class="rinfo"><div class="rname">'+t.name+'</div><div class="rrole">'+t.role+' · '+t.dept+'</div><div class="rprj">'+t.resp+'</div><div class="rload"><div class="rlh"><span>负载率</span><span style="font-weight:600;color:'+(t.load>=85?'var(--r)':t.load>=75?'var(--a)':'var(--g)')+';">'+t.load+'% '+(t.load>=85?'⚠':t.load>=75?'🟡':'🟢')+'</span></div><div class="rlb"><div class="rlf" style="width:'+t.load+'%;background:'+(t.load>=85?'var(--r)':t.load>=75?'var(--a)':'var(--i)')+';"></div></div></div></div></div>'}).join('');
+  return [
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">',
+      '<div class="tfs" style="margin-bottom:0;"><button class="fbtn on" onclick="fRes(\'all\',this)">全部 '+members.length+'人</button><button class="fbtn" onclick="fRes(\'over\',this)">⚠ 超负荷</button><button class="fbtn" onclick="fRes(\'ok\',this)">🟢 可接活</button></div>',
+      '<span style="font-size:11px;color:var(--t3);">平均负载 '+Math.round(members.reduce(function(s,t){return s+t.load},0)/members.length)+'%</span>',
+    '</div><div class="rgrid" id="rGrid">'+cards+'</div>'
+  ].join('');
+}
+function fRes(f,btn){
+  document.querySelectorAll('.tfs .fbtn').forEach(function(b){b.classList.remove('on')});if(btn)btn.classList.add('on');
+  document.querySelectorAll('#rGrid .rcard').forEach(function(c){c.style.display='';if(f==='over'&&c.dataset.load!=='over')c.style.display='none';if(f==='ok'&&c.dataset.load==='over')c.style.display='none';});
+}
+
+// ═══════════════════ MY TASKS ═══════════════════
+function myTasks(){
+  var tasks=[
+    {t:'640大波轮 TR3手板样机结构件3D图终版确认',p:'640大波轮',tr:'TR3',d:'2026-07-05',pri:'p0'},
+    {t:'泰国能效2星认证技术文件提交',p:'640大波轮-APBG',tr:'TR3',d:'2026-07-08',pri:'p1'},
+    {t:'配合主变一体板EMC摸底验证',p:'640大波轮-电控',tr:'TR3',d:'2026-07-15',pri:'p0'},
+    {t:'五新物料（搅拌棒）检验标准制定',p:'640大波轮-质量',tr:'TR3',d:'2026-07-20',pri:'p0'},
+    {t:'600北美 UL认证EMC整改配合',p:'600北美出口',tr:'TR4',d:'2026-07-02',pri:'p0'},
+    {t:'580东南亚 SNI认证技术文件',p:'580东南亚',tr:'TR2',d:'2026-07-08',pri:'p1'},
+    {t:'内筒设备立项审批跟进',p:'640大波轮-设备',tr:'TR3',d:'2026-06-30',pri:'p0'},
+    {t:'竞品桶容积信息收集汇总',p:'640大波轮-性能',tr:'TR2',d:'2026-06-25',pri:'p1',done:true}
+  ];
+  var items=tasks.map(function(t){return '<div class="ti '+t.pri+(t.done?' done':'')+'" data-status="'+(t.done?'done':'todo')+'"><div class="tck'+(t.done?' ok':'')+'" onclick="togET(this)"></div><div class="tb"><h4>'+t.t+'</h4><div class="tmt"><span>🏷️ '+t.p+'</span><span>📍 '+t.tr+'</span><span>📅 '+t.d+'</span><span class="tpr '+t.pri+'">'+(t.pri==='p0'?'🔴 P0':t.pri==='p1'?'🟡 P1':'🔵 P2')+'</span></div></div></div>'}).join('');
+  return '<div class="tfs"><button class="fbtn on" onclick="fET(\'all\',this)">全部</button><button class="fbtn" onclick="fET(\'todo\',this)">待处理</button><button class="fbtn" onclick="fET(\'p0\',this)">🔴 紧急</button><button class="fbtn" onclick="fET(\'done\',this)">已完成</button></div><div id="etList">'+items+'</div>';
+}
+function togET(cb){cb.classList.toggle('ok');var p=cb.parentElement;p.classList.toggle('done');p.dataset.status=cb.classList.contains('ok')?'done':'todo';}
+function fET(f,btn){document.querySelectorAll('#etList .ti').forEach(function(i){if(f==='all'){i.style.display=''}else if(f==='done'||f==='todo'){i.style.display=i.dataset.status===f?'':'none'}else if(f==='p0'){i.style.display=i.classList.contains('p0')?'':'none'}});}
+
+// ═══════════════════ MESSAGES ═══════════════════
+function messages(){
+  return [
+    '<div class="cd"><div class="cdh"><h3>'+ic('msg','ics')+' 消息通知</h3></div>',
+    '<div class="ai"><div class="ad" style="background:var(--r);"></div><div style="flex:1;"><strong>孙八 @你：</strong>冲压设备周期差102天，需紧急决策</div><div class="atime">5分钟前</div></div>',
+    '<div class="ai"><div class="ad" style="background:var(--a);"></div><div style="flex:1;"><strong>系统提醒：</strong>640大波轮TR3手板评审 7月20日，距现在22天</div><div class="atime">1小时前</div></div>',
+    '<div class="ai"><div class="ad" style="background:var(--i);"></div><div style="flex:1;"><strong>项目变更：</strong>640大波轮 巴西市场新增INMETRO认证需求</div><div class="atime">昨天</div></div>',
+    '<div class="ai"><div class="ad" style="background:var(--g);"></div><div style="flex:1;"><strong>设计评审</strong>已于6月30日通过，进入TR3阶段</div><div class="atime">6月30日</div></div>',
+    '<div style="text-align:center;padding:18px;color:var(--t3);font-size:12px;">实际产品中对接即时消息系统与邮件推送</div></div>'
+  ].join('');
+}
+
+// ═══════════════════ MODAL ═══════════════════
+function openPD(id){
+  var p=projects.find(function(x){return x.id===id});if(!p)return;
+  var sb=p.status==='done'?'bdg-ok':p.status==='delayed'?'bdg-e':p.status==='pending'?'bdg-g':'bdg-i';
+  var st=p.status==='done'?'已完成':p.status==='delayed'?'延期':p.status==='pending'?'待启动':'进行中';
+  var pc=p.status==='done'?'g':p.status==='delayed'?'r':'b';
+  document.getElementById('mt').textContent=(p.star?'⭐ ':'')+p.name;
+  document.getElementById('mbd').innerHTML=[
+    '<div class="mf"><label>项目状态</label><div class="val"><span class="bdg '+sb+'">'+st+'</span> <span class="bdg bdg-r">'+p.tr+'</span></div></div>',
+    '<div class="mf"><label>项目经理</label><div class="val">'+p.pm+'</div></div>',
+    '<div class="mf"><label>完成进度</label><div class="val"><div class="pg"><div class="pgb" style="width:200px;"><div class="pgf '+pc+'" style="width:'+p.pg+'"></div></div><span style="font-size:11px;color:#666;">'+p.pg+'</span></div></div></div>',
+    '<div class="mf"><label>团队</label><div class="val">'+(p.team.length?p.team.join('、'):'待分配')+'</div></div>',
+    '<div class="mf"><label>项目周期</label><div class="val" style="'+(p.status==='delayed'?'color:var(--r);':'')+'">'+p.s+' → '+p.e+(p.status==='delayed'?' ⚠️ 已超期':'')+'</div></div>',
+    '<div class="mf"><label>项目等级</label><div class="val">'+p.level+' · 优先级 '+p.pri+' · 渠道 '+p.ch+'</div></div>',
+    '<div class="mf"><label>产品规格</label><div class="val">平台'+p.plat+' · '+p.op+' · '+p.motor+' · '+p.volt+' · '+p.puls+'</div></div>',
+    '<div class="mf"><label>认证标准</label><div class="val">'+p.certs+'</div></div>',
+    '<div class="mf"><label>项目描述</label><div class="val" style="color:#666;">'+p.desc+'</div></div>',
+    p.risk?'<div class="mf"><label>⚠️ 风险提示</label><div class="val" style="color:var(--r);">'+p.risk+'</div></div>':'',
+    '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--b);display:flex;gap:8px;">',
+      role==='pm'?('<button class="btn btn-p btn-sm" onclick="sv(\'timeline\');closeMD();">'+ic('tl','ics')+' 查看时间线</button>'+
+      '<button class="btn btn-o btn-sm" onclick="toast(\'已@通知项目组成员\',\'ok\')">'+ic('at','ics')+' @通知人员</button>'):'',
+      '<button class="btn btn-o btn-sm" onclick="toast(\'导出项目详情PDF\',\'inf\')">'+ic('export','ics')+' 导出PDF</button>',
+    '</div>'
+  ].join('');
+  document.getElementById('mo').style.display='flex';
+}
+function closeM(e){if(e.target===document.getElementById('mo'))document.getElementById('mo').style.display='none';}
+function closeMD(){document.getElementById('mo').style.display='none';}
+
+// ═══════════════════ TOAST ═══════════════════
+function toast(msg,type){var t=document.createElement('div');t.className='toast '+type;t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove()},300);},2000);}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMD();});
+calY=new Date().getFullYear();calM=new Date().getMonth();
+</script></body></html>
