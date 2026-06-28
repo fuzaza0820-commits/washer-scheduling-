@@ -1,0 +1,2 @@
+- [波轮洗衣机项目排期系统](memory/project_washing_machine_scheduling.md) — 全球化家电企业PDT排期SaaS系统原型开发，三大角色，P0-P2功能待分批实现
+- [640大波轮标准时间规范](memory/640_washer_time_standard.md) — 从袖珍卡+Excel排期+关键路径PPT提炼的TR1-TR6标准规范、设备周期瓶颈、风险登记册
